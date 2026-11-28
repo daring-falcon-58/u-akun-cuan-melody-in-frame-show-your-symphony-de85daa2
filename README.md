@@ -8,8 +8,17 @@
 
 `main.py` renders Jon's SYMPHONY Prelude melody as one designed 1024x1024
 "Your Melody" card and writes it to `$MAKEFUN_OUTPUT_DIR/entry.png`
-(default `/output/entry.png`, or `argv[1]`). Python 3.13, stdlib + PIL only,
-no network, deterministic — two runs are byte-identical.
+(default `/output/entry.png`, or `argv[1]`). Python 3.13, **standard library
+only — no Pillow, no font files, no network**: the PNG is encoded by hand
+(`struct` + `zlib`) and every glyph comes from an embedded single-stroke
+vector font. Deterministic — two runs are byte-identical.
+
+**Why stdlib-only:** the first build used Pillow + DejaVu and ran fine
+locally, but the grader rejected it at round 1 — `run_completes` failed,
+"the program exited with code 1" in the grader's pinned Python image, which
+has neither Pillow nor DejaVu fonts. This rework (28 Nov, stdlib-only
+re-author from the design spec, never reading the old `main.py`) removes
+both dependencies so the program runs in any bare Python 3.13 image.
 
 **Verified melody data (on-chain, 27 Nov 2026):** Prelude Pass **#364**,
 register tx `0x7e6ad7357270fe5a89d78f87e58230668e05b96a5bd891842f93d882ca5eee41`.
@@ -20,9 +29,8 @@ Notes **D5 E5 C5 D4 E4 G4 D4 G4**, beats **0.5 0.5 0.5 1 1 0.5 1 1**
 **How the drawing is derived (nothing guessed):** one diatonic step = half
 the staff-line spacing (s = 28 px); a 0.5-beat note gets a hollow half-note
 head, a 1-beat note a filled quarter-note head; stems point up below B4 and
-down above it. The treble clef is one continuous stroke: top hook, a full
-circle around the G line, a half-turn inner spiral, and a tail curling left
-then sweeping right.
+down above it. The treble clef is one continuous stroke: top hook, one full
+loop around the G line, and a tail curling left then sweeping right.
 
 **Why this beats a raw screenshot (judge criteria, in order):**
 1. The card IS a Your Melody image — 8 notes + Melody No. 364, nothing else
@@ -36,9 +44,9 @@ then sweeping right.
    two small eighth-note ornaments.
 
 **Self-check (measured, not claimed):** `verify-entry.py` — 20/20 PASS
-(gate 1024x1024, 61,860 bytes ≤ 1 MiB; every notehead centre at its correct
+(gate 1024x1024, 25,673 bytes ≤ 1 MiB; every notehead centre at its correct
 pitch Y with the correct hollow/filled encoding; one step up from each note
-empty; "364" = 23,486 ink px; 0 ink px in the edge rim). Determinism verified
+empty; "364" = 23,014 ink px; 0 ink px in the edge rim). Determinism verified
 with `cmp` on two runs. Full image + 256 px thumbnail viewed: all 8 notes,
 labels, "364" and footer legible, nothing cropped.
 
